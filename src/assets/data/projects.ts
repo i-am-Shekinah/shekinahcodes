@@ -61,5 +61,38 @@ export const projects: ProjectCardProps[] = [
         colorClass: "text-neon-blue",
         glowClass: "drop-shadow-[0_0_2px_rgba(0,217,255,0.6)]"
     },
+    {
+        title: 'Nudge',
+        description: 'Privacy-first email-to-calendar assistant structured as a pnpm-workspace monorepo combining a NestJS 12 API, Next.js 16 web dashboard, Capacitor 7 Android wrapper, and shared package. Uses heuristic pre-filtering and batched Google Gemini structured-output classification (with backoff and fallback model handling) to detect actionable events without storing email bodies, AES-256-GCM OAuth token encryption, BullMQ/Redis retry queues, Google Calendar sync with undo, scheduled retention cleanup, Resend/push notifications, and 17 Vitest unit and e2e test suites.',
+        tools: ['TypeScript', 'NestJS', 'Next.js', 'Prisma', 'PostgreSQL', 'BullMQ', 'Redis', 'Gemini API', 'Capacitor', 'Vitest'],
+        githubLink: 'https://github.com/i-am-Shekinah/nudge',
+        colorClass: "text-neon-green",
+        glowClass: "drop-shadow-[0_0_2px_rgba(0,255,65,0.6)]"
+    },
+    {
+        title: 'ClientNest',
+        description: 'Lightweight multi-module appointment and client management backend built with Java 21, Spring Boot 3.5, Maven, and PostgreSQL. Separates concerns across auth, business, security, user, service, and service-gateway modules, featuring Spring Security JWT authentication with persisted refresh tokens, role-based @PreAuthorize access control, MapStruct DTO mapping, paginated CRUD endpoints with soft deletes, global exception handling, Springdoc OpenAPI/Swagger docs, and Docker Compose PostgreSQL setup.',
+        tools: ['Java', 'Spring Boot', 'PostgreSQL', 'Spring Security', 'JWT', 'MapStruct', 'Swagger', 'Docker'],
+        githubLink: 'https://github.com/i-am-Shekinah/clientnest',
+        colorClass: "text-neon-purple",
+        glowClass: "drop-shadow-[0_0_2px_rgba(188,19,254,0.6)]"
+    },
+    {
+        title: 'Cart Assessment',
+        description: 'Full-stack product catalogue and shopping cart application pairing a React 19, Vite, and Tailwind CSS v4 SPA with an Express 5, TypeScript, and MongoDB (Mongoose) REST API. Implements bcryptjs/JWT authentication, Zod request validation, public product browsing and details, protected product CRUD endpoints, Axios integration, React Router protected routes, and Context API cart management with checkout flow.',
+        tools: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Express', 'MongoDB', 'Mongoose', 'Zod', 'JWT'],
+        githubLink: 'https://github.com/i-am-Shekinah/cart-assessment',
+        liveLink: 'https://cart-assessment-sepia.vercel.app',
+        colorClass: "text-neon-blue",
+        glowClass: "drop-shadow-[0_0_2px_rgba(0,217,255,0.6)]"
+    },
+    {
+        title: 'Movie Recommender',
+        description: 'Content-based movie recommendation web app built with Python, Pandas, Scikit-learn, and Streamlit. Processes a 9,742-title movie dataset by vectorizing genre metadata with TfidfVectorizer and computing cosine similarity scores to return the top five similar titles for any user-selected film.',
+        tools: ['Python', 'Pandas', 'Scikit-learn', 'Streamlit'],
+        githubLink: 'https://github.com/i-am-Shekinah/movie-recommender',
+        colorClass: "text-neon-green",
+        glowClass: "drop-shadow-[0_0_2px_rgba(0,255,65,0.6)]"
+    },
 ];
 
