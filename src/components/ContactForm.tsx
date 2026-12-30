@@ -5,47 +5,65 @@ import Modal from "./ui/Modal";
 
 function ContactForm() {
     const formRef = useRef<HTMLFormElement>(null);
+    const [isSending, setIsSending] = useState(false);
     const [modal, setModal] = useState({
         isOpen: false,
         type: "success" as "success" | "error" | "info",
         title: "",
         message: "",
-    })
+    });
 
-    const sendEmail = (e: React.FormEvent<HTMLFormElement>) => {
+    const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!formRef.current) return;
+        if (!formRef.current || isSending) return;
 
-        emailjs
-            .sendForm(
-                import.meta.env.VITE_EMAILJS_SERVICE_ID,
-                import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-                formRef.current,
-                import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-            )
-            .then(
-                () => {
-                    setModal({
-                        isOpen: true,
-                        type: "success",
-                        title: "Message Sent",
-                        message: "Your message has been sent successfully. I'll get back to you as soon as possible.",
-                    });
-                    formRef.current?.reset();
-                },
-                (error) => {
-                    console.error("Failed to send message:", error);
+        const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+        const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+        const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-                    setModal({
-                        isOpen: true,
-                        type: "error",
-                        title: "Message Failed",
-                        message: "There was an error sending your message. Please try again later.",
-                    });
-                }
-            )
-    }
+        if (!serviceId || !templateId || !publicKey) {
+            setModal({
+                isOpen: true,
+                type: "error",
+                title: "Configuration Error",
+                message: "Contact form is not configured properly. Please reach out via email instead.",
+            });
+            return;
+        }
+
+        setIsSending(true);
+        try {
+            await emailjs.sendForm(serviceId, templateId, formRef.current, {
+                publicKey,
+            });
+            setModal({
+                isOpen: true,
+                type: "success",
+                title: "Message Sent",
+                message: "Your message has been sent successfully. I'll get back to you as soon as possible.",
+            });
+            formRef.current.reset();
+        } catch (error) {
+            console.error("Failed to send message:", error);
+
+            const status =
+                typeof error === "object" && error !== null && "status" in error
+                    ? Number((error as { status: unknown }).status)
+                    : null;
+
+            setModal({
+                isOpen: true,
+                type: "error",
+                title: "Message Failed",
+                message: status
+                    ? `There was an error sending your message (error ${status}). Please try again later.`
+                    : "There was an error sending your message. Please try again later.",
+            });
+        } finally {
+            setIsSending(false);
+        }
+    };
     return (
         <>
             <form
@@ -59,7 +77,7 @@ function ContactForm() {
                     <label htmlFor="name" className="text-sm font-light text-gray-300">
                         <span className="text-neon-green font-semibold">$</span> name
                     </label>
-                    <input name="name" type="text" placeholder="Enter your name" required className="input-style p-3 w-full bg-black/40 border border-neon-green/50 text-white outline-none focus:border-neon-green focus:shadow-[0_0_10px_rgba(0,255,65,0.5)] transition-all" />
+                    <input id="name" name="name" type="text" placeholder="Enter your name" required className="input-style p-3 w-full bg-black/40 border border-neon-green/50 text-white outline-none focus:border-neon-green focus:shadow-[0_0_10px_rgba(0,255,65,0.5)] transition-all" />
                 </div>
 
 
@@ -67,7 +85,7 @@ function ContactForm() {
                     <label htmlFor="email" className="text-sm font-light text-gray-300">
                         <span className="text-neon-green font-semibold">$</span> email
                     </label>
-                    <input name="email" type="email" placeholder="your@email.com" required className="input-style p-3 w-full bg-black/40 border border-neon-green/50 text-white outline-none focus:border-neon-green focus:shadow-[0_0_10px_rgba(0,255,65,0.5)] transition-all" />
+                    <input id="email" name="email" type="email" placeholder="your@email.com" required className="input-style p-3 w-full bg-black/40 border border-neon-green/50 text-white outline-none focus:border-neon-green focus:shadow-[0_0_10px_rgba(0,255,65,0.5)] transition-all" />
                 </div>
 
 
@@ -75,12 +93,16 @@ function ContactForm() {
                     <label htmlFor="message" className="text-sm font-light text-gray-300">
                         <span className="text-neon-green font-semibold">$</span> message
                     </label>
-                    <textarea name="message" placeholder="Enter your message..." required className="input-style p-3 w-full min-h-32 border border-neon-green/50 bg-black/40 text-white outline-none focus:border-neon-green focus:shadow-[0_0_10px_rgba(0,255,65,0.5)] transition-all"></textarea>
+                    <textarea id="message" name="message" placeholder="Enter your message..." required className="input-style p-3 w-full min-h-32 border border-neon-green/50 bg-black/40 text-white outline-none focus:border-neon-green focus:shadow-[0_0_10px_rgba(0,255,65,0.5)] transition-all"></textarea>
                 </div>
 
 
-                <button type="submit" className="w-full p-4 text-neon-green border-2 border-neon-green shadow-[0_0_10px_rgba(0,255,65,0.4)] hover:cursor-pointer hover:shadow-[0_0_20px_rgba(0,255,65,0.7)] hover:text-black hover:bg-neon-green font-bold transition-all duration-300 uppercase tracking-widest text-xs">
-                    ./send_message.sh
+                <button
+                    type="submit"
+                    disabled={isSending}
+                    className="w-full p-4 text-neon-green border-2 border-neon-green shadow-[0_0_10px_rgba(0,255,65,0.4)] hover:cursor-pointer hover:shadow-[0_0_20px_rgba(0,255,65,0.7)] hover:text-black hover:bg-neon-green disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-neon-green font-bold transition-all duration-300 uppercase tracking-widest text-xs"
+                >
+                    {isSending ? "./sending..." : "./send_message.sh"}
                 </button>
             </form>
             <Modal
