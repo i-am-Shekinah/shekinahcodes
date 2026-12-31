@@ -49,6 +49,7 @@ export const projects: ProjectCardProps[] = [
         categories: ['Full-Stack'],
         featured: true,
         githubLink: 'https://github.com/i-am-Shekinah/project-in-law',
+        liveLink: 'https://project-in-law.vercel.app',
         colorClass: "text-neon-blue",
         glowClass: "drop-shadow-[0_0_2px_rgba(0,217,255,0.6)]"
     },
